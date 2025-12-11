@@ -1,0 +1,55 @@
+syntax = "v1"
+
+type (
+	User {
+		Id    int64  `json:"id"`
+		Name  string `json:"name"`
+		Email string `json:"email"`
+	}
+	ListReq  {}
+	AuthReq {
+		Mobile   string `json:"mobile"`
+		Password string `json:"password"`
+	}
+	RegisterReq {
+		Name     string `json:"name"`
+		Mobile   string `json:"mobile"`
+		Password string `json:"password"`
+	}
+	ListResp {
+		Total int64  `json:"total"`
+		List  []User `json:"list"`
+	}
+	AuthResp {
+		Token  string `json:"token"`
+		Expire string `json:"expire"`
+	}
+)
+
+@server (
+	prefix: /api
+)
+service user-api {
+	// 登录
+	@handler Login
+	post /auth/login (AuthReq) returns (AuthResp)
+
+	// 注册
+	@handler Register
+	post /auth/register (RegisterReq) returns (User)
+
+	// 获取用户列表
+	@handler ListUsers
+	get /users (ListReq) returns (ListResp)
+}
+
+@server (
+	prefix: /api
+	jwt:    Auth
+)
+service user-api {
+	// 查询用户
+	@handler GetUser
+	get /users/me returns (User)
+}
+

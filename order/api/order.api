@@ -1,0 +1,19 @@
+syntax = "v1"
+
+type Request {
+	Name string `json:"name,optional"`
+}
+
+type Response {
+	Message string `json:"message"`
+	Content string `json:"content"`
+}
+
+@server (
+	prefix: /api
+	jwt:    Auth
+)
+service order-api {
+	@handler OrderHandler
+	get /orders (Request) returns (Response)
+}

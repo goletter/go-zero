@@ -1,0 +1,16 @@
+# Dockerfile.base
+FROM golang:1.25.4 AS go-zero-base
+
+ENV GOPROXY=https://goproxy.cn,direct \
+    CGO_ENABLED=0 \
+    TZ=Asia/Shanghai
+
+WORKDIR /app
+
+USER root
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git tzdata \
+    && rm -rf /var/lib/apt/lists/*
+
+# docker build -t go-zero-base:latest -f Dockerfile.base .

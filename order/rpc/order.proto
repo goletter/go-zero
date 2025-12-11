@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package order;
+
+option go_package = "./order";
+
+// 用户登录
+message OrderRequest {
+  string Mobile = 1;
+  string Password = 2;
+}
+message OrderResponse {
+  int64 Id = 1;
+  string Name = 2;
+  int64 Gender = 3;
+  string Mobile = 4;
+  int64 Total = 5;
+  string List = 6;
+}
+
+service Order {
+  rpc Index(OrderRequest) returns(OrderResponse);
+}

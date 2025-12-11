@@ -1,0 +1,74 @@
+# 网络配置
+networks:
+  backend:
+    driver: bridge
+
+# 服务容器配置
+services:
+  nginx:
+    image: nginx:latest
+    container_name: 'nginx'
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - backend
+    restart: always
+
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.9
+    container_name: etcd
+    environment:
+      - ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:2379
+      - ETCD_ADVERTISE_CLIENT_URLS=http://etcd:2379
+    networks:
+      - backend
+    ports:
+      - "2379:2379"
+
+  # 用户服务
+  user-api:
+    image: user-api:latest
+    container_name: user-api
+    environment:
+      ETCD_ADDR: "http://etcd:2379"
+    ports:
+      - "8080:8080"
+    networks:
+      - backend
+    restart: always
+
+  user-rpc:
+    image: user-rpc:latest
+    container_name: user-rpc
+    environment:
+      ETCD_ADDR: "http://etcd:2379"
+    ports:
+      - "9010:9010"
+    networks:
+      - backend
+    restart: always
+
+  # 订单服务
+  order-api:
+    image: order-api:latest
+    container_name: order-api
+    environment:
+      ETCD_ADDR: "http://etcd:2379"
+    ports:
+      - "8081:8081"
+    networks:
+      - backend
+    restart: always
+
+  order-rpc:
+    image: order-rpc:latest
+    container_name: order-rpc
+    environment:
+      ETCD_ADDR: "http://etcd:2379"
+    ports:
+      - "9011:9011"
+    networks:
+      - backend
+    restart: always
